@@ -22,6 +22,20 @@ from data_loader import generate_raw_orders, validate_orders_csv
 from features import build_customer_features
 
 
+def render_markdown_table(rows: list[dict[str, object]]) -> None:
+    if not rows:
+        st.info("No records available for the selected filters.")
+        return
+    headers = list(rows[0].keys())
+    header_line = "| " + " | ".join(str(h).replace("|", "\\|") for h in headers) + " |"
+    divider_line = "| " + " | ".join("---" for _ in headers) + " |"
+    body_lines = [
+        "| " + " | ".join(str(row.get(h, "")).replace("|", "\\|") for h in headers) + " |"
+        for row in rows
+    ]
+    st.markdown("\n".join([header_line, divider_line, *body_lines]))
+
+
 st.set_page_config(
     page_title="E-Commerce Customer & Order Behavior Tracker",
     page_icon="📊",
@@ -96,13 +110,13 @@ if filtered_orders and filtered_features:
     t1, t2 = st.columns(2)
     with t1:
         st.subheader("Category Breakdown")
-        st.table(summarize_by_category(filtered_orders))
+        render_markdown_table(summarize_by_category(filtered_orders))
     with t2:
         st.subheader("Customer Segment Summary")
-        st.table(summarize_segments(filtered_features))
+        render_markdown_table(summarize_segments(filtered_features))
 
     with st.expander("Monthly Summary & Data Cleaning Audit"):
         st.write("Cleaning Summary:", clean_stats)
-        st.table(summarize_by_month(filtered_orders))
+        render_markdown_table(summarize_by_month(filtered_orders))
 else:
     st.warning("No orders match the current filter selection. Adjust filters in the sidebar.")
