@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.DS_Store
+data/processed/*.csv
+outputs/charts/*.png
+.pytest_cache/
